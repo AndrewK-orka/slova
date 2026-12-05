@@ -128,6 +128,7 @@ function paint(pop = [], flash = []) {
   flash.forEach(k => { const el = cellEls[k]; void el.offsetWidth; el.classList.add('flash'); });
   $('bonusN').textContent = cur().bonus.length;
   $('hintL').disabled = $('hintW').disabled = done();
+  tip();
 }
 
 // ---------- the plate ----------
@@ -159,11 +160,16 @@ function drawSel() {
   $('lines').innerHTML = pts.length > 1 ? `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#e0372b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` : '';
   if (sel.length) { clearTimeout(pvT); $('preview').className = ''; $('pw').textContent = word(); $('clr').hidden = !!drag; }
   $('ok').hidden = !!drag || sel.length < 2;
+  tip();
+}
+// how-to line over the plate for the first levels, until the first words are found
+function tip() {
+  $('tip').hidden = !(mode === 'main' && S.lv < 3 && !sel.length && cur().found.length < 2 && $('preview').classList.contains('empty'));
 }
 let pvT;
 function result(cls, text) {
   const pv = $('preview'); $('pw').textContent = text; $('clr').hidden = true; pv.className = cls;
-  clearTimeout(pvT); pvT = setTimeout(() => { if (!sel.length) pv.className = 'empty'; }, cls === 'bad' ? 800 : 1100);
+  clearTimeout(pvT); tip(); pvT = setTimeout(() => { if (!sel.length) pv.className = 'empty'; tip(); }, cls === 'bad' ? 800 : 1100);
 }
 let toT;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toT); toT = setTimeout(() => el.classList.remove('show'), 1900); }

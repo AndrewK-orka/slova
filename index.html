@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .prev{height:calc(58px*var(--fs));display:flex;justify-content:center;align-items:center}
 #preview{display:inline-flex;align-items:center;min-height:calc(50px*var(--fs));padding:0 6px 0 20px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:calc(30px*var(--fs));font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-#preview.empty{opacity:0}
+#preview.empty{display:none}
 #preview.bad{animation:shake .4s;background:#ffd3cd}
 #preview.good{background:var(--gold)}
 #preview.bonus{background:#bfeccb}
@@ -51,13 +51,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #clr{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#6b7186}
 #clr[hidden]{display:none}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.play{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center;gap:4px}
+.play{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;gap:4px}
 .col{display:grid;gap:14px;align-content:center}
-.side{display:grid;justify-items:center;gap:4px;font-size:calc(14px*var(--fs));line-height:1.1;color:#fff;text-align:center;position:relative}
+.side{display:grid;justify-items:center;gap:4px;font-size:calc(14px*var(--fs));line-height:1.1;color:#fff;text-align:center;position:relative;white-space:nowrap}
 .side .ic{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
 .side:active .ic{background:rgba(255,255,255,.3)}
 .side[disabled]{opacity:.4;cursor:default}
-.badge{position:absolute;top:-4px;right:2px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:var(--ink);font-size:15px;font-weight:700;display:grid;place-items:center}
+.badge{position:absolute;top:-4px;left:calc(50% + 14px);min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:var(--ink);font-size:15px;font-weight:700;display:grid;place-items:center}
 #wheel{position:relative;width:min(100%,42vh,400px);aspect-ratio:1;margin:0 auto;touch-action:none}
 #wheel>svg{position:absolute;inset:0;width:100%;height:100%}
 #lines{pointer-events:none;z-index:2}
@@ -65,6 +65,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .let.sel{background:var(--red);color:#fff}
 #ok{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:var(--leaf);display:grid;place-items:center;z-index:4;box-shadow:0 3px 0 #1d6538}
 #ok[hidden]{display:none}
+#tip{color:#fff;font-size:calc(17px*var(--fs));text-align:center;line-height:1.25;padding:0 8px;text-wrap:balance;max-width:20em}
+#tip[hidden]{display:none}
+/* narrow screens (phones, Telegram desktop window): plate full width, buttons in one row under it */
+@media(max-width:559px){
+.play{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}
+.col{display:contents}
+#wheel{grid-column:1/-1;grid-row:1;width:min(100%,40vh,380px)}
+.side{grid-row:2;font-size:calc(13px*var(--fs))}
+.side .ic{width:52px;height:52px}
+}
 .ov{position:fixed;inset:0;background:rgba(6,14,40,.78);display:grid;place-items:center;padding:16px;z-index:20}
 .ov[hidden]{display:none}
 .card{background:var(--paper);color:var(--ink);border-radius:26px;padding:22px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -108,7 +118,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     </button>
   </header>
   <main id="board"><div id="toast"></div><div id="grid"></div></main>
-  <div class="prev"><div id="preview" class="empty"><span id="pw"></span><button id="clr" aria-label="Стерти" hidden><svg width="20" height="20" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div></div>
+  <div class="prev"><div id="tip" hidden>Проведіть пальцем по буквах і відпустіть</div><div id="preview" class="empty"><span id="pw"></span><button id="clr" aria-label="Стерти" hidden><svg width="20" height="20" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div></div>
   <section class="play">
     <div class="col">
       <button class="side" id="shufBtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9a9 9 0 0 0-16-1M6 19a9 9 0 0 0 16 1"/><path d="M5 4v4h4M23 24v-4h-4"/></svg></span>Перемішати</button>
