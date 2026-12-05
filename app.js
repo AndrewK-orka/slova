@@ -8,7 +8,7 @@ const ver = v => inTg && tg.isVersionAtLeast?.(v);
 // ---------- state & storage ----------
 const KEY = 'slova-v2';
 const blank = () => ({ found: [], bonus: [], hints: [], order: null });
-const fresh = () => ({ t: 0, lv: 0, max: 0, done: [], g: blank(), daily: null, streak: 0, lastDaily: '', fs: 1, snd: true });
+const fresh = () => ({ t: 0, lv: 0, max: 0, done: [], g: blank(), daily: null, streak: 0, lastDaily: '', fs: 1, snd: true, vib: true });
 let S = fresh();
 const cloud = ver('6.9') && tg.CloudStorage;
 
@@ -60,9 +60,9 @@ const sfx = {
   hint: () => tone(1047, 0, .3, 'sine', .1),
 };
 const buzz = {
-  pick: () => ver('6.1') && tg.HapticFeedback.selectionChanged(),
-  ok: () => ver('6.1') && tg.HapticFeedback.notificationOccurred('success'),
-  bad: () => ver('6.1') && tg.HapticFeedback.notificationOccurred('error'),
+  pick: () => S.vib && ver('6.1') && tg.HapticFeedback.selectionChanged(),
+  ok: () => S.vib && ver('6.1') && tg.HapticFeedback.notificationOccurred('success'),
+  bad: () => S.vib && ver('6.1') && tg.HapticFeedback.notificationOccurred('error'),
 };
 
 // ---------- level data ----------
@@ -84,12 +84,25 @@ function ensureDaily() {
   if (!S.daily || S.daily.date !== today()) S.daily = { ...blank(), date: today(), idx: dailyIdx(), done: false };
 }
 
+function shuffled() {
+  const n = letters.length, long = L.words.filter(w => w.length === n);
+  const readable = o => {
+    const ring = o.map(i => letters[i]).join(''), rr = [...ring].reverse().join('');
+    return long.some(w => (ring + ring).includes(w) || (rr + rr).includes(w));
+  };
+  let o = letters.map((_, i) => i);
+  for (let t = 0; t < 60; t++) {
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    if (!readable(o)) break;
+  }
+  return o;
+}
 function load() {
   if (S.lv >= LEVELS.length) S.lv = LEVELS.length - 1;
   L = LEVELS[lvlIndex()];
   letters = [...L.letters];
   const g = cur();
-  if (!g.order || g.order.length !== letters.length) g.order = letters.map((_, i) => i);
+  if (!g.order || g.order.length !== letters.length) g.order = shuffled();
   $('title').innerHTML = mode === 'daily' ? 'Слово дня<small>' + new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) + '</small>'
     : 'Рівень ' + (S.lv + 1) + '<small>з ' + LEVELS.length + '</small>';
   const grid = $('grid'); grid.innerHTML = ''; cellEls = {}; cells = {};
@@ -266,8 +279,7 @@ document.addEventListener('keydown', e => {
   if (i >= 0) { addLetter(i); drawSel(); }
 });
 $('shufBtn').addEventListener('click', () => {
-  const o = cur().order;
-  for (let t = 0; t < 10; t++) { for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } if (o.some((v, i) => v !== i)) break; }
+  cur().order = shuffled();
   placeLetters(); drawSel(); save(); tone(440, 0, .15, 'triangle', .08);
 });
 
@@ -317,7 +329,7 @@ $('chapters').addEventListener('click', e => {
 
 function settings() {
   document.querySelectorAll('#fsSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.fs));
-  document.querySelectorAll('#sndSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === S.snd));
+  $('sndT').setAttribute('aria-checked', S.snd); $('vibT').setAttribute('aria-checked', S.vib !== false);
   $('resetBox').innerHTML = '<button class="soft" id="resetBtn">Почати гру спочатку</button>';
   open('setOv');
 }
@@ -325,7 +337,8 @@ function applyFs() { document.documentElement.style.setProperty('--fs', S.fs); }
 $('setBtn').addEventListener('click', settings);
 $('closeSet').addEventListener('click', close);
 $('fsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.fs = +b.dataset.v; applyFs(); save(); settings(); requestAnimationFrame(() => { sizeGrid(); placeLetters(); }); });
-$('sndSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.snd = b.dataset.v === '1'; save(); settings(); if (S.snd) sfx.word(); });
+$('sndT').addEventListener('click', () => { S.snd = !S.snd; save(); settings(); if (S.snd) sfx.word(); });
+$('vibT').addEventListener('click', () => { S.vib = S.vib === false; save(); settings(); buzz.ok(); });
 $('setOv').addEventListener('click', e => {
   if (e.target.id === 'resetBtn') { $('resetBox').innerHTML = '<p>Увесь прогрес буде скинуто. Точно?</p><div class="confirm"><button class="soft" id="rNo">Ні</button><button class="soft" id="rYes" style="background:#ffd3cd">Так, скинути</button></div>'; return; }
   if (e.target.id === 'rNo') { $('resetBox').innerHTML = '<button class="soft" id="resetBtn">Почати гру спочатку</button>'; return; }
@@ -359,8 +372,12 @@ async function start() {
   applyFs();
   $('loading').remove(); $('app').hidden = false;
   load();
-  const ro = new ResizeObserver(() => { sizeGrid(); placeLetters(); drawSel(); });
+  const relayout = () => { sizeGrid(); placeLetters(); drawSel(); };
+  const ro = new ResizeObserver(relayout);
   ro.observe($('board')); ro.observe(wh);
+  if (inTg) tg.onEvent('viewportChanged', () => requestAnimationFrame(relayout));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(relayout); });
+  window.addEventListener('resize', () => requestAnimationFrame(relayout));
   if (done()) setTimeout(checkWin, 300);
 }
 start().catch(() => { $('loading').textContent = 'Не вдалося завантажити гру. Перевірте інтернет і відкрийте ще раз.'; });

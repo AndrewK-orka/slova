@@ -58,8 +58,22 @@ levels.sort((a, c) => a._score - c._score);
 const byLen = {};
 for (const l of levels) { (byLen[l.letters.length] ||= []).push(l); delete l._score; }
 const PLAN = [[4, 15], [5, 40], [6, 60], [7, 80], [8, 120]];
-const out = [];
-for (const [len, n] of PLAN) out.push(...(byLen[len] || []).slice(0, n));
+// pick levels one by one so that nearby levels share as few words as possible:
+// cost = position in the easy-first order + a heavy penalty per word seen in the last WINDOW levels
+const WINDOW = 30, out = [];
+for (const [len, n] of PLAN) {
+  const pool = (byLen[len] || []).map((l, rank) => ({ l, rank }));
+  for (let k = 0; k < n && pool.length; k++) {
+    const recent = new Map();
+    out.slice(-WINDOW).forEach(l => l.words.forEach(w => recent.set(w, (recent.get(w) || 0) + 1)));
+    let bi = 0, bc = Infinity;
+    pool.forEach((c, i) => {
+      const cost = c.rank * 0.08 + c.l.words.reduce((s, w) => s + (recent.get(w) || 0) * 4, 0);
+      if (cost < bc) { bc = cost; bi = i; }
+    });
+    out.push(pool.splice(bi, 1)[0].l);
+  }
+}
 
 writeFileSync(outDir + '/levels.json', '[\n' + out.map(l => JSON.stringify(l)).join(',\n') + '\n]\n');
 const used = new Map();

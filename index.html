@@ -23,13 +23,13 @@ body{background:radial-gradient(120% 80% at 50% 100%,#1f479e 0%,var(--bg) 45%,va
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #app[hidden]{display:none}
-#app{height:var(--tg-viewport-stable-height,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:680px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:680px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:10px;min-height:52px}
 .round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
 .round:active{background:rgba(255,255,255,.26)}
 .title{flex:1;text-align:center;font-size:calc(21px*var(--fs));font-weight:600;line-height:1.1}
 .title small{display:block;font-size:calc(14px*var(--fs));font-weight:500;color:rgba(255,255,255,.75)}
-#board{position:relative;margin:6px 0}
+#board{position:relative;margin:6px 0;min-height:96px}
 #grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .cell{position:absolute;border-radius:20%;background:var(--tile);box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-weight:700;text-transform:uppercase;color:var(--ink)}
 .cell.on{background:var(--paper);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .play{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;gap:4px}
 .col{display:grid;gap:14px;align-content:center}
-.side{display:grid;justify-items:center;gap:4px;font-size:calc(14px*var(--fs));line-height:1.1;color:#fff;text-align:center;position:relative;white-space:nowrap}
+.side{display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;color:#fff;text-align:center;position:relative;white-space:nowrap}
 .side .ic{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
 .side:active .ic{background:rgba(255,255,255,.3)}
 .side[disabled]{opacity:.4;cursor:default}
@@ -72,7 +72,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .play{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}
 .col{display:contents}
 #wheel{grid-column:1/-1;grid-row:1;width:min(100%,40vh,380px)}
-.side{grid-row:2;font-size:calc(13px*var(--fs))}
+.side{grid-row:2;font-size:13px}
 .side .ic{width:52px;height:52px}
 }
 .ov{position:fixed;inset:0;background:rgba(6,14,40,.78);display:grid;place-items:center;padding:16px;z-index:20}
@@ -93,10 +93,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .words{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}
 .words span{background:#e9ecf5;border-radius:10px;padding:5px 11px;text-transform:uppercase;font-weight:600}
 .flower{width:110px;height:110px;display:block;margin:0 auto}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#e9ecf5;border-radius:16px;padding:5px}
-.seg button{min-height:48px;border-radius:12px;font-weight:600}
-.seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.set{font-size:16px;text-align:left}
+.set h2{font-size:26px;text-align:center}
+.grp{background:#f1f3f9;border-radius:18px;padding:14px;margin-top:12px}
+.lbl{font-size:15px;font-weight:600;color:#5a6078;margin-bottom:10px}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sizes button{display:grid;justify-items:center;align-content:end;gap:4px;min-height:84px;padding:10px 4px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #e1e5f0;font-size:13px;color:#4b5166}
+.sizes button b{color:var(--ink);line-height:1}
+.sizes button.on{box-shadow:inset 0 0 0 3px var(--red);color:var(--ink);font-weight:600}
+.rows{padding:4px 14px}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;font-size:17px;font-weight:600}
+.row+.row{border-top:1px solid #e1e5f0}
+.sw{width:52px;height:32px;border-radius:16px;background:#c9cedc;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.row[aria-checked=true] .sw{background:var(--leaf)}
+.row[aria-checked=true] .sw::after{transform:translateX(20px)}
 .about{font-size:14px;color:#4b5166;text-align:left;margin-top:16px}
 .about a{color:#1d3fa0}
 .confirm{display:flex;gap:8px}
@@ -121,8 +132,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div class="prev"><div id="tip" hidden>Проведіть пальцем по буквах і відпустіть</div><div id="preview" class="empty"><span id="pw"></span><button id="clr" aria-label="Стерти" hidden><svg width="20" height="20" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div></div>
   <section class="play">
     <div class="col">
-      <button class="side" id="shufBtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9a9 9 0 0 0-16-1M6 19a9 9 0 0 0 16 1"/><path d="M5 4v4h4M23 24v-4h-4"/></svg></span>Перемішати</button>
-      <button class="side" id="bonusBtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><path d="M14 3l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L14 19.5l-6.5 3.4 1.3-7.2L3.5 10.6l7.3-1z"/></svg></span>Додаткові<span class="badge" id="bonusN">0</span></button>
+      <button class="side" id="shufBtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9a9 9 0 0 0-16-1M6 19a9 9 0 0 0 16 1"/><path d="M5 4v4h4M23 24v-4h-4"/></svg></span>Змішати</button>
+      <button class="side" id="bonusBtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><path d="M14 3l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L14 19.5l-6.5 3.4 1.3-7.2L3.5 10.6l7.3-1z"/></svg></span>Бонус<span class="badge" id="bonusN">0</span></button>
     </div>
     <div id="wheel">
       <svg viewBox="-100 -100 200 200" aria-hidden="true">
@@ -161,14 +172,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <button class="big" id="closeMenu">Грати</button>
 </div></div>
 
-<div class="ov" id="setOv" hidden><div class="card">
+<div class="ov" id="setOv" hidden><div class="card set">
   <h2>Налаштування</h2>
-  <h3>Розмір букв</h3>
-  <div class="seg" id="fsSeg"><button data-v="1">Звичайний</button><button data-v="1.12">Великий</button><button data-v="1.25">Найбільший</button></div>
-  <h3>Звук</h3>
-  <div class="seg two" id="sndSeg"><button data-v="1">Увімкнено</button><button data-v="0">Вимкнено</button></div>
-  <h3>Як грати</h3>
-  <p style="text-align:left">Проведіть пальцем по буквах на тарілці й відпустіть. Або натискайте букви по черзі, а потім зелену галочку. Знайдіть усі слова в клітинках. «Буква» і «Слово» підкажуть, якщо не виходить. Підказки безкоштовні.</p>
+  <div class="grp">
+    <div class="lbl">Розмір букв</div>
+    <div class="sizes" id="fsSeg">
+      <button data-v="1"><b style="font-size:20px">Аа</b><span>Звичайний</span></button>
+      <button data-v="1.12"><b style="font-size:26px">Аа</b><span>Великий</span></button>
+      <button data-v="1.25"><b style="font-size:32px">Аа</b><span>Найбільший</span></button>
+    </div>
+  </div>
+  <div class="grp rows">
+    <button class="row" id="sndT" role="switch"><span>Звуки</span><i class="sw"></i></button>
+    <button class="row" id="vibT" role="switch"><span>Вібрація</span><i class="sw"></i></button>
+  </div>
+  <div class="grp">
+    <div class="lbl">Як грати</div>
+    <p style="text-align:left;margin:0">Проведіть пальцем по буквах на тарілці й відпустіть. Або натискайте букви по черзі, а потім зелену галочку. Знайдіть усі слова в клітинках. «Буква» і «Слово» підкажуть, якщо не виходить. Підказки безкоштовні.</p>
+  </div>
   <div id="resetBox"></div>
   <div class="about">Слова зі словника <a href="https://github.com/brown-uk/dict_uk" target="_blank" rel="noopener">«Великий електронний словник української мови» (dict_uk)</a>, ліцензія CC BY-NC-SA 4.0. Частоту слів визначено за корпусом UberText 2.0 (lang.org.ua).</div>
   <button class="big" id="closeSet">Готово</button>
