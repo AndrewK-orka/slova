@@ -122,17 +122,27 @@ function load() {
     cellEls[k] = el; cells[k] = p[0][i];
   });
   sel = []; drag = null;
-  sizeGrid(); buildLetters(); paint(); drawSel(); save();
+  fitRing(); sizeGrid(); buildLetters(); paint(); drawSel(); save();
   if (ver('6.1')) tg.BackButton.hide();
+}
+// the ring gives up height when the crossword would get tiles smaller than MIN_CELL
+const MIN_CELL = 38;
+function fitRing() {
+  if (!L) return;
+  const w = $('wheel'), b = $('board'), max = Math.min(w.parentElement.clientWidth, innerHeight * .42, 380);
+  let size = max;
+  w.style.width = size + 'px';
+  const need = L.rows * MIN_CELL - b.clientHeight;
+  if (need > 0) { size = Math.max(Math.min(max, 200), max - need); w.style.width = size + 'px'; }
 }
 function sizeGrid() {
   if (!L) return;
-  const b = $('board'), s = Math.max(20, Math.min(64, Math.floor(Math.min(b.clientWidth / L.cols, b.clientHeight / L.rows))));
+  const b = $('board'), s = Math.max(10, Math.min(Math.round(64 * S.fs), Math.floor(Math.min(b.clientWidth / L.cols, b.clientHeight / L.rows))));
   const gap = Math.max(4, Math.round(s * .1)), g = $('grid');
   g.style.width = s * L.cols + 'px'; g.style.height = s * L.rows + 'px';
   for (const k in cellEls) {
     const [r, c] = k.split(',').map(Number);
-    Object.assign(cellEls[k].style, { left: c * s + gap / 2 + 'px', top: r * s + gap / 2 + 'px', width: s - gap + 'px', height: s - gap + 'px', fontSize: Math.round(s * .58) + 'px' });
+    Object.assign(cellEls[k].style, { left: c * s + gap / 2 + 'px', top: r * s + gap / 2 + 'px', width: s - gap + 'px', height: s - gap + 'px', fontSize: Math.round(s * Math.min(.78, .58 * S.fs)) + 'px' });
   }
 }
 function shownCells() {
@@ -169,7 +179,7 @@ function placeLetters() {
   const w = $('wheel').clientWidth, d = letterSize();
   document.querySelectorAll('.let').forEach(el => {
     const [x, y] = center(+el.dataset.i);
-    el.style.left = x + '%'; el.style.top = y + '%'; el.style.fontSize = Math.round(w * d / 100 * .72) + 'px';
+    el.style.left = x + '%'; el.style.top = y + '%'; el.style.fontSize = Math.round(w * d / 100 * Math.min(.95, .72 * S.fs)) + 'px';
   });
 }
 function local(e) { const r = $('wheel').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; }
@@ -244,7 +254,7 @@ function submit() {
   }
   if (L.bonus.includes(w)) {
     if (g.bonus.includes(w)) { result('same', w); sfx.same(); toast('Вже знайдено'); return; }
-    g.bonus.push(w); S.st.bonus++; result('bonus', w); paint(); sfx.bonus(); buzz.ok(); save(); toast('Бонусне слово!'); return;
+    g.bonus.push(w); S.st.bonus++; result('bonus', w); paint(); sfx.bonus(); buzz.ok(); save(); toast('Таке слово є, але не в кросворді'); return;
   }
   result('bad', w); sfx.bad(); buzz.bad();
 }
@@ -403,7 +413,7 @@ function settings() {
 function applyFs() { document.documentElement.style.setProperty('--fs', S.fs); }
 $('setBtn').addEventListener('click', settings);
 $('closeSet').addEventListener('click', close);
-$('fsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.fs = +b.dataset.v; applyFs(); save(); settings(); requestAnimationFrame(() => { sizeGrid(); placeLetters(); }); });
+$('fsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.fs = +b.dataset.v; applyFs(); save(); settings(); requestAnimationFrame(() => { fitRing(); sizeGrid(); placeLetters(); }); });
 $('sndT').addEventListener('click', () => { S.snd = !S.snd; save(); settings(); if (S.snd) sfx.word(); });
 $('vibT').addEventListener('click', () => { S.vib = S.vib === false; save(); settings(); buzz.ok(); });
 $('setOv').addEventListener('click', e => {
@@ -427,9 +437,9 @@ async function start() {
   applyFs();
   $('loading').remove(); $('app').hidden = false;
   load();
-  const relayout = () => { sizeGrid(); placeLetters(); drawSel(); };
+  const relayout = () => { fitRing(); sizeGrid(); placeLetters(); drawSel(); };
   const ro = new ResizeObserver(relayout);
-  ro.observe($('board')); ro.observe(wh);
+  ro.observe($('app'));
   if (inTg) tg.onEvent('viewportChanged', () => requestAnimationFrame(relayout));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(relayout); });
   window.addEventListener('resize', () => requestAnimationFrame(relayout));

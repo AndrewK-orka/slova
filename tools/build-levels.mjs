@@ -32,6 +32,7 @@ const all = [...nouns].filter(([w]) => !block.has(w)).map(([w, f]) => ({ w, f, m
 const targets = all.filter(x => x.f >= TARGET_MIN);
 const bonusPool = all.filter(x => x.f >= BONUS_MIN);
 const MAXW = { 4: 4, 5: 5, 6: 6, 7: 7, 8: 8 };
+const MAX_ROWS = 7, MAX_COLS = 9;
 
 const seen = new Set(), levels = [];
 for (const b of targets.filter(x => x.f >= BASE_MIN && x.w.length >= 4 && goodBase(x.w)).sort((a, c) => c.f - a.f)) {
@@ -45,8 +46,10 @@ for (const b of targets.filter(x => x.f >= BASE_MIN && x.w.length >= 4 && goodBa
   let words = [...full, ...rest].slice(0, MAXW[b.w.length]).map(x => x.w);
   if (words.length < MINW[b.w.length]) continue;
   let L = null;
-  while (words.length >= MINW[b.w.length] && !(L = layout([...words].sort((a, c) => c.length - a.length)))) words.pop();
-  if (!L || L.rows > 10 || L.cols > 10) continue;
+  // phones have little height: keep crosswords within MAX_ROWS x MAX_COLS, dropping the rarest words if needed
+  const tooBig = x => !x || x.rows > MAX_ROWS || x.cols > MAX_COLS;
+  while (words.length >= MINW[b.w.length] && tooBig(L = layout([...words].sort((a, c) => c.length - a.length)))) words.pop();
+  if (tooBig(L) || words.length < MINW[b.w.length]) continue;
   const bonus = bonusPool.filter(x => x.w.length >= 3 && fits(x.m, b.m) && !words.includes(x.w)).map(x => x.w);
   const rarity = words.reduce((s, w) => s + Math.log10(nouns.get(w)), 0) / words.length;
   levels.push({ letters: full[0].w, words, bonus, rows: L.rows, cols: L.cols,
